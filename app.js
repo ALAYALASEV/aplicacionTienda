@@ -80,11 +80,12 @@ formulario.addEventListener("input", (evento) => {
 // ===== AÑO DEL PIE DE PÁGINA =====
 document.getElementById("anio").textContent = new Date().getFullYear();
 
-// TARJETAS DE PRODUCTOS DE LA PÁGINA WEB
+// ===== TARJETAS DE PRODUCTOS, FILTROS Y CARRITO =====
 const productos = [
   {
     id: 1,
     nombre: "Camiseta básica de algodón",
+    categoria: "Ropa",
     precio: 14.99,
     descripcion: "Corte recto y tejido suave de uso diario.",
     imagen: "https://placeholder.com"
@@ -92,6 +93,7 @@ const productos = [
   {
     id: 2,
     nombre: "Taza de cerámica mate",
+    categoria: "Hogar",
     precio: 9.5,
     descripcion: "Capacidad de 320 ml, apta para lavavajillas.",
     imagen: "https://placeholder.com"
@@ -99,21 +101,60 @@ const productos = [
   {
     id: 3,
     nombre: "Mochila urbana ligera",
+    categoria: "Accesorios",
     precio: 29.9,
     descripcion: "Bolsillo interior acolchado para portátil de hasta 15 pulgadas.",
     imagen: "https://placeholder.com"
   }
 ];
 
-const contenedor = document.getElementById("lista-productos");
+const contenedorFiltros = document.getElementById("filtros-categoria");
+const contenedorProductos = document.getElementById("lista-productos");
+const listaCarrito = document.getElementById("lista-carrito");
+const totalCarrito = document.getElementById("total-carrito");
 
 const formatoPrecio = new Intl.NumberFormat("es-ES", {
   style: "currency",
   currency: "EUR"
 });
 
+// Estado de la aplicación
+let categoriaActiva = "Todas";
+let carrito = [];
+
+const categorias = ["Todas", ...new Set(productos.map((p) => p.categoria))];
+
+function mostrarFiltros() {
+  contenedorFiltros.replaceChildren();
+
+  for (const categoria of categorias) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = categoria;
+    boton.className = categoria === categoriaActiva ? "filtro activo" : "filtro";
+    boton.setAttribute("aria-pressed", String(categoria === categoriaActiva));
+
+    boton.addEventListener("click", () => {
+      categoriaActiva = categoria;
+      mostrarFiltros();
+      filtrarYMostrarProductos();
+    });
+
+    contenedorFiltros.append(boton);
+  }
+}
+
+function filtrarYMostrarProductos() {
+  const filtrados =
+    categoriaActiva === "Todas"
+      ? productos
+      : productos.filter((producto) => producto.categoria === categoriaActiva);
+
+  mostrarProductos(filtrados);
+}
+
 function mostrarProductos(lista) {
-  contenedor.replaceChildren();
+  contenedorProductos.replaceChildren();
 
   for (const producto of lista) {
     const tarjeta = document.createElement("article");
@@ -123,7 +164,7 @@ function mostrarProductos(lista) {
     img.src = producto.imagen;
     img.alt = producto.nombre;
 
-    const titulo = document.createElement("h2");
+    const titulo = document.createElement("h3");
     titulo.textContent = producto.nombre;
 
     const descripcion = document.createElement("p");
@@ -137,12 +178,81 @@ function mostrarProductos(lista) {
     boton.type = "button";
     boton.textContent = "Añadir";
     boton.addEventListener("click", () => {
-      console.log(`Añadido: ${producto.nombre} (id ${producto.id})`);
+      cambiarCantidad(producto.id, 1);
     });
 
     tarjeta.append(img, titulo, descripcion, precio, boton);
-    contenedor.append(tarjeta);
+    contenedorProductos.append(tarjeta);
   }
 }
 
-mostrarProductos(productos);
+function cambiarCantidad(idProducto, cambio) {
+  const linea = carrito.find((item) => item.producto.id === idProducto);
+
+  if (linea) {
+    linea.cantidad += cambio;
+    if (linea.cantidad <= 0) {
+      carrito = carrito.filter((item) => item.producto.id !== idProducto);
+    }
+  } else if (cambio > 0) {
+    const producto = productos.find((p) => p.id === idProducto);
+    if (producto) {
+      carrito.push({ producto, cantidad: 1 });
+    }
+  }
+
+  mostrarCarrito();
+}
+
+function mostrarCarrito() {
+  listaCarrito.replaceChildren();
+
+  if (carrito.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.textContent = "El carrito está vacío.";
+    listaCarrito.append(vacio);
+    totalCarrito.textContent = `Total: ${formatoPrecio.format(0)}`;
+    return;
+  }
+
+  let total = 0;
+
+  for (const { producto, cantidad } of carrito) {
+    const subtotal = producto.precio * cantidad;
+    total += subtotal;
+
+    const fila = document.createElement("li");
+    fila.className = "carrito-fila";
+
+    const info = document.createElement("span");
+    info.textContent = `${producto.nombre} (${formatoPrecio.format(subtotal)})`;
+
+    const controles = document.createElement("div");
+    controles.className = "carrito-controles";
+
+    const btnRestar = document.createElement("button");
+    btnRestar.type = "button";
+    btnRestar.textContent = "−";
+    btnRestar.setAttribute("aria-label", `Quitar una unidad de ${producto.nombre}`);
+    btnRestar.addEventListener("click", () => cambiarCantidad(producto.id, -1));
+
+    const textoCantidad = document.createElement("span");
+    textoCantidad.textContent = String(cantidad);
+
+    const btnSumar = document.createElement("button");
+    btnSumar.type = "button";
+    btnSumar.textContent = "+";
+    btnSumar.setAttribute("aria-label", `Añadir una unidad de ${producto.nombre}`);
+    btnSumar.addEventListener("click", () => cambiarCantidad(producto.id, 1));
+
+    controles.append(btnRestar, textoCantidad, btnSumar);
+    fila.append(info, controles);
+    listaCarrito.append(fila);
+  }
+
+  totalCarrito.textContent = `Total: ${formatoPrecio.format(total)}`;
+}
+
+mostrarFiltros();
+filtrarYMostrarProductos();
+mostrarCarrito();

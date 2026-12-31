@@ -41,9 +41,23 @@
       </div>
     </section>
 
-    <!-- ===== lISTA DE PRODUCTOS QUE ESTÁN EN EL JS ===== -->
-    <section id="lista-productos" class="tarjetas">
+    <!-- ===== lISTA DE PRODUCTOS QUE ESTÁN EN EL JS CON LOS FILTROS Y EL CARRITO ===== -->
+    <section id="productos" class="seccion">
+      <div class="contenedor">
+        <h2>Productos</h2>
+
+        <div id="filtros-categoria" class="filtros" role="group" aria-label="Filtrar por categoría"></div>
+
+        <div id="lista-productos" class="tarjetas"></div>
+
+        <aside class="carrito" aria-labelledby="titulo-carrito">
+          <h3 id="titulo-carrito">Carrito</h3>
+          <ul id="lista-carrito" class="carrito-lista"></ul>
+          <p id="total-carrito" class="carrito-total"></p>
+        </aside>
+      </div>
     </section>
+
 
     <!-- ===== PRODUCTOS DESTACADOS ===== -->
     <section class="seccion" id="productos">
