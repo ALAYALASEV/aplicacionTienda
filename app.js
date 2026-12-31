@@ -73,6 +73,7 @@ formulario.addEventListener("input", (evento) => {
 document.getElementById("anio").textContent = new Date().getFullYear();
 
 // ===== TARJETAS DE PRODUCTOS, FILTROS Y CARRITO LATERAL =====
+// EDITAR: "imagen" es la ruta del archivo dentro de la carpeta img
 const productos = [
   {
     id: 1,
@@ -80,7 +81,7 @@ const productos = [
     categoria: "Ropa",
     precio: 14.99,
     descripcion: "Corte recto y tejido suave de uso diario.",
-    imagen: "https://placeholder.com"
+    imagen: "img/camiseta.svg"
   },
   {
     id: 2,
@@ -88,7 +89,7 @@ const productos = [
     categoria: "Hogar",
     precio: 9.5,
     descripcion: "Capacidad de 320 ml, apta para lavavajillas.",
-    imagen: "https://placeholder.com"
+    imagen: "img/taza.svg"
   },
   {
     id: 3,
@@ -96,7 +97,7 @@ const productos = [
     categoria: "Accesorios",
     precio: 29.9,
     descripcion: "Bolsillo interior acolchado para portátil de hasta 15 pulgadas.",
-    imagen: "https://placeholder.com"
+    imagen: "img/mochila.svg"
   }
 ];
 
