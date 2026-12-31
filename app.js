@@ -1,159 +1,312 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- EDITAR: título de la pestaña y descripción para buscadores -->
-  <title>Mi Tienda Alejandro</title>
-  <meta name="description" content="Productos elegidos con cuidado y atención cercana.">
-  <!-- Estilos de la página -->
-  <link rel="stylesheet" href="styles.css">
-  <!-- Comportamiento (menú, productos, carrito y formulario). "defer" espera a que cargue el HTML -->
-  <script src="app.js" defer></script>
-</head>
-<body>
+// ===== MENÚ EN MÓVIL Y TABLET =====
+const menu = document.getElementById("menu");
+const menuBoton = document.getElementById("menu-boton");
 
-  <!-- ===== CABECERA FIJA ===== -->
-  <header class="cabecera">
-    <div class="contenedor cabecera-interior">
-      <!-- EDITAR: nombre de la marca (también aparece en el título y en el pie) -->
-      <a class="marca" href="#inicio">Mi Tienda Alejandro</a>
+function cambiarMenu(abierto) {
+  menu.classList.toggle("abierto", abierto);
+  menuBoton.setAttribute("aria-expanded", String(abierto));
+  menuBoton.textContent = abierto ? "Cerrar" : "Menú";
+}
 
-      <!-- Botón del menú: solo se ve en móvil y tablet -->
-      <button class="menu-boton" id="menu-boton" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+menuBoton.addEventListener("click", () => {
+  cambiarMenu(!menu.classList.contains("abierto"));
+});
 
-      <!-- EDITAR: cada href="#..." apunta al id de una sección -->
-      <nav class="menu" id="menu" aria-label="Principal">
-        <a href="#inicio">Inicio</a>
-        <a href="#productos">Productos</a>
-        <a href="#contacto">Contacto</a>
-      </nav>
-    </div>
-  </header>
+// Cierra el menú al elegir un enlace
+menu.addEventListener("click", (evento) => {
+  if (evento.target.closest("a")) cambiarMenu(false);
+});
 
-  <main>
-    <!-- ===== PORTADA (HERO) ===== -->
-    <section class="portada" id="inicio">
-      <div class="contenedor">
-        <h1>Lo que necesitas, sin complicaciones</h1>
-        <p>Productos elegidos con cuidado y una atención cercana para ayudarte a decidir.</p>
-        <a class="boton boton-claro" href="#productos">Ver productos</a>
-      </div>
-    </section>
+// ===== FORMULARIO DE CONTACTO =====
+const formulario = document.getElementById("formulario");
+const confirmacion = document.getElementById("confirmacion");
 
-    <!-- ===== LISTA DE PRODUCTOS QUE ESTÁN EN EL JS CON LOS FILTROS ===== -->
-    <section id="productos" class="seccion">
-      <div class="contenedor">
-        <h2>Productos</h2>
+// EDITAR: reglas y textos de error. Cada función devuelve "" si el valor es correcto.
+// El nombre de cada regla coincide con el id del campo en index.html.
+const reglas = {
+  nombre: (valor) => (valor ? "" : "Escribe tu nombre."),
+  correo: (valor) => {
+    if (!valor) return "Escribe tu correo electrónico.";
+    const formatoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
+    return formatoValido ? "" : "Revisa el correo. Ejemplo: nombre@dominio.com";
+  },
+  mensaje: (valor) =>
+    valor.length >= 10 ? "" : "Escribe un mensaje de al menos 10 caracteres.",
+};
 
-        <div id="filtros-categoria" class="filtros" role="group" aria-label="Filtrar por categoría"></div>
+// Comprueba un campo, muestra su error (si lo hay) y devuelve true si es válido
+function validarCampo(id) {
+  const campo = document.getElementById(id);
+  const error = reglas[id](campo.value.trim());
+  document.getElementById(`error-${id}`).textContent = error;
+  campo.setAttribute("aria-invalid", String(error !== ""));
+  return error === "";
+}
 
-        <div id="lista-productos" class="tarjetas"></div>
-      </div>
-    </section>
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault(); // evita que la página se recargue
+  confirmacion.textContent = "";
 
-    <!-- ===== PRODUCTOS DESTACADOS ===== -->
-    <section class="seccion" id="destacados">
-      <div class="contenedor">
-        <h2>Destacados</h2>
-        <div class="tarjetas">
+  const conError = Object.keys(reglas).filter((id) => !validarCampo(id));
+  if (conError.length > 0) {
+    document.getElementById(conError[0]).focus(); // lleva al primer error
+    return;
+  }
 
-          <!-- Tarjeta 1. Para añadir otra, copia un bloque <article> completo -->
-          <article class="tarjeta">
-            <h3>Para el hogar</h3>
-            <p>Piezas prácticas y duraderas para el día a día en casa.</p>
-            <a href="#contacto">Consultar sobre hogar</a>
-          </article>
+  // PENDIENTE: aquí todavía NO se envía nada, solo se muestra la confirmación.
+  // Para recibir los mensajes hay que conectar un servidor o servicio de
+  // formularios (por ejemplo, con fetch) y confirmar solo si responde bien.
+  const nombre = document.getElementById("nombre").value.trim();
+  formulario.reset();
+  confirmacion.textContent = `Gracias, ${nombre}. Hemos recibido tu mensaje.`;
+});
 
-          <!-- Tarjeta 2 -->
-          <article class="tarjeta">
-            <h3>Para regalar</h3>
-            <p>Ideas para acertar en cualquier ocasión y con cualquier presupuesto.</p>
-            <a href="#contacto">Consultar sobre regalos</a>
-          </article>
+// Al corregir un campo marcado con error, se vuelve a comprobar
+formulario.addEventListener("input", (evento) => {
+  confirmacion.textContent = "";
+  if (evento.target.getAttribute("aria-invalid") === "true") {
+    validarCampo(evento.target.id);
+  }
+});
 
-          <!-- Tarjeta 3 -->
-          <article class="tarjeta">
-            <h3>Pedidos a medida</h3>
-            <p>Cuéntanos qué buscas y lo preparamos contigo, paso a paso.</p>
-            <a href="#contacto">Pedir algo a medida</a>
-          </article>
+// ===== AÑO DEL PIE DE PÁGINA =====
+document.getElementById("anio").textContent = new Date().getFullYear();
 
-        </div>
-      </div>
-    </section>
+// ===== TARJETAS DE PRODUCTOS, FILTROS Y CARRITO LATERAL CON LOCALSTORAGE =====
+const productos = [
+  {
+    id: 1,
+    nombre: "Camiseta básica de algodón",
+    categoria: "Ropa",
+    precio: 14.99,
+    descripcion: "Corte recto y tejido suave de uso diario.",
+    imagen: "https://placeholder.com"
+  },
+  {
+    id: 2,
+    nombre: "Taza de cerámica mate",
+    categoria: "Hogar",
+    precio: 9.5,
+    descripcion: "Capacidad de 320 ml, apta para lavavajillas.",
+    imagen: "https://placeholder.com"
+  },
+  {
+    id: 3,
+    nombre: "Mochila urbana ligera",
+    categoria: "Accesorios",
+    precio: 29.9,
+    descripcion: "Bolsillo interior acolchado para portátil de hasta 15 pulgadas.",
+    imagen: "https://placeholder.com"
+  }
+];
 
-    <!-- ===== CONTACTO ===== -->
-    <section class="seccion seccion-contacto" id="contacto">
-      <div class="contenedor contacto">
-        <div>
-          <h2>Escríbenos</h2>
-          <p>Déjanos tu consulta y un correo donde podamos responderte.</p>
-        </div>
+const contenedorFiltros = document.getElementById("filtros-categoria");
+const contenedorProductos = document.getElementById("lista-productos");
+const carritoBoton = document.getElementById("carrito-boton");
+const carritoPanel = document.getElementById("carrito-panel");
+const carritoCerrar = document.getElementById("carrito-cerrar");
+const carritoContador = document.getElementById("carrito-contador");
+const listaCarrito = document.getElementById("lista-carrito");
+const totalCarrito = document.getElementById("total-carrito");
 
-        <!-- La validación está en app.js. Cada campo tiene debajo su mensaje de error -->
-        <form id="formulario" novalidate>
-          <div class="campo">
-            <label for="nombre">Nombre</label>
-            <input id="nombre" name="nombre" type="text" autocomplete="name" required aria-describedby="error-nombre">
-            <p class="error" id="error-nombre"></p>
-          </div>
+const formatoPrecio = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR"
+});
 
-          <div class="campo">
-            <label for="correo">Correo electrónico</label>
-            <input id="correo" name="correo" type="email" autocomplete="email" required aria-describedby="error-correo">
-            <p class="error" id="error-correo"></p>
-          </div>
+const CLAVE_CARRITO = "mi-tienda-carrito";
 
-          <div class="campo">
-            <label for="mensaje">Mensaje</label>
-            <textarea id="mensaje" name="mensaje" rows="5" required aria-describedby="error-mensaje"></textarea>
-            <p class="error" id="error-mensaje"></p>
-          </div>
+function cargarCarrito() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_CARRITO);
+    if (!guardado) return [];
 
-          <button class="boton" type="submit">Enviar mensaje</button>
+    const datos = JSON.parse(guardado);
+    if (!Array.isArray(datos)) return [];
 
-          <!-- Aquí app.js escribe el mensaje de confirmación -->
-          <p class="confirmacion" id="confirmacion" role="status"></p>
-        </form>
-      </div>
-    </section>
-  </main>
+    return datos
+      .map(({ id, cantidad }) => {
+        const producto = productos.find((p) => p.id === id);
+        if (!producto || !Number.isInteger(cantidad) || cantidad <= 0) return null;
+        return { producto, cantidad };
+      })
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
 
-  <!-- ===== BOTÓN Y PANEL DEL CARRITO FLOTANTE ===== -->
-  <button
-    id="carrito-boton"
-    class="carrito-flotante"
-    type="button"
-    aria-expanded="false"
-    aria-controls="carrito-panel"
-    aria-label="Abrir carrito"
-  >
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="9" cy="21" r="1"></circle>
-      <circle cx="20" cy="21" r="1"></circle>
-      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-    </svg>
-    <span id="carrito-contador" class="carrito-contador">0</span>
-  </button>
+function guardarCarrito() {
+  const resumen = carrito.map(({ producto, cantidad }) => ({
+    id: producto.id,
+    cantidad
+  }));
+  localStorage.setItem(CLAVE_CARRITO, JSON.stringify(resumen));
+}
 
-  <aside id="carrito-panel" class="carrito-panel" aria-labelledby="titulo-carrito" hidden>
-    <div class="carrito-cabecera">
-      <h3 id="titulo-carrito">Carrito</h3>
-      <button id="carrito-cerrar" class="carrito-cerrar" type="button" aria-label="Cerrar carrito">Cerrar</button>
-    </div>
-    <ul id="lista-carrito" class="carrito-lista"></ul>
-    <p id="total-carrito" class="carrito-total"></p>
-  </aside>
+// Estado de la aplicación
+let categoriaActiva = "Todas";
+let carrito = cargarCarrito();
 
-  <!-- ===== PIE DE PÁGINA ===== -->
-  <footer class="pie">
-    <div class="contenedor pie-interior">
-      <!-- El año se actualiza solo desde app.js -->
-      <p>© <span id="anio">2026</span> Mi Tienda Alejandro</p>
-      <a href="#inicio">Volver arriba</a>
-    </div>
-  </footer>
+const categorias = ["Todas", ...new Set(productos.map((p) => p.categoria))];
 
-</body>
-</html>
+function cambiarCarrito(abierto) {
+  carritoPanel.hidden = !abierto;
+  carritoBoton.hidden = abierto;
+  carritoBoton.setAttribute("aria-expanded", String(abierto));
+  if (abierto) {
+    carritoCerrar.focus();
+  } else {
+    carritoBoton.focus();
+  }
+}
+
+carritoBoton.addEventListener("click", () => cambiarCarrito(true));
+carritoCerrar.addEventListener("click", () => cambiarCarrito(false));
+
+// Cierra el menú o el panel del carrito con la tecla Escape
+document.addEventListener("keydown", (evento) => {
+  if (evento.key !== "Escape") return;
+  if (!carritoPanel.hidden) {
+    cambiarCarrito(false);
+  } else if (menu.classList.contains("abierto")) {
+    cambiarMenu(false);
+    menuBoton.focus();
+  }
+});
+
+function mostrarFiltros() {
+  contenedorFiltros.replaceChildren();
+
+  for (const categoria of categorias) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = categoria;
+    boton.className = categoria === categoriaActiva ? "filtro activo" : "filtro";
+    boton.setAttribute("aria-pressed", String(categoria === categoriaActiva));
+
+    boton.addEventListener("click", () => {
+      categoriaActiva = categoria;
+      mostrarFiltros();
+      filtrarYMostrarProductos();
+    });
+
+    contenedorFiltros.append(boton);
+  }
+}
+
+function filtrarYMostrarProductos() {
+  const filtrados =
+    categoriaActiva === "Todas"
+      ? productos
+      : productos.filter((producto) => producto.categoria === categoriaActiva);
+
+  mostrarProductos(filtrados);
+}
+
+function mostrarProductos(lista) {
+  contenedorProductos.replaceChildren();
+
+  for (const producto of lista) {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "tarjeta";
+
+    const img = document.createElement("img");
+    img.src = producto.imagen;
+    img.alt = producto.nombre;
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = producto.nombre;
+
+    const descripcion = document.createElement("p");
+    descripcion.textContent = producto.descripcion;
+
+    const precio = document.createElement("p");
+    precio.className = "precio";
+    precio.textContent = formatoPrecio.format(producto.precio);
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = "Añadir";
+    boton.addEventListener("click", () => {
+      cambiarCantidad(producto.id, 1);
+    });
+
+    tarjeta.append(img, titulo, descripcion, precio, boton);
+    contenedorProductos.append(tarjeta);
+  }
+}
+
+function cambiarCantidad(idProducto, cambio) {
+  const linea = carrito.find((item) => item.producto.id === idProducto);
+
+  if (linea) {
+    linea.cantidad += cambio;
+    if (linea.cantidad <= 0) {
+      carrito = carrito.filter((item) => item.producto.id !== idProducto);
+    }
+  } else if (cambio > 0) {
+    const producto = productos.find((p) => p.id === idProducto);
+    if (producto) {
+      carrito.push({ producto, cantidad: 1 });
+    }
+  }
+
+  guardarCarrito();
+  mostrarCarrito();
+}
+
+function mostrarCarrito() {
+  const unidades = carrito.reduce((suma, item) => suma + item.cantidad, 0);
+  carritoContador.textContent = String(unidades);
+  listaCarrito.replaceChildren();
+
+  if (carrito.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.textContent = "El carrito está vacío.";
+    listaCarrito.append(vacio);
+    totalCarrito.textContent = `Total: ${formatoPrecio.format(0)}`;
+    return;
+  }
+
+  let total = 0;
+
+  for (const { producto, cantidad } of carrito) {
+    const subtotal = producto.precio * cantidad;
+    total += subtotal;
+
+    const fila = document.createElement("li");
+    fila.className = "carrito-fila";
+
+    const info = document.createElement("span");
+    info.textContent = `${producto.nombre} (${formatoPrecio.format(subtotal)})`;
+
+    const controles = document.createElement("div");
+    controles.className = "carrito-controles";
+
+    const btnRestar = document.createElement("button");
+    btnRestar.type = "button";
+    btnRestar.textContent = "−";
+    btnRestar.setAttribute("aria-label", `Quitar una unidad de ${producto.nombre}`);
+    btnRestar.addEventListener("click", () => cambiarCantidad(producto.id, -1));
+
+    const textoCantidad = document.createElement("span");
+    textoCantidad.textContent = String(cantidad);
+
+    const btnSumar = document.createElement("button");
+    btnSumar.type = "button";
+    btnSumar.textContent = "+";
+    btnSumar.setAttribute("aria-label", `Añadir una unidad de ${producto.nombre}`);
+    btnSumar.addEventListener("click", () => cambiarCantidad(producto.id, 1));
+
+    controles.append(btnRestar, textoCantidad, btnSumar);
+    fila.append(info, controles);
+    listaCarrito.append(fila);
+  }
+
+  totalCarrito.textContent = `Total: ${formatoPrecio.format(total)}`;
+}
+
+mostrarFiltros();
+filtrarYMostrarProductos();
+mostrarCarrito();
