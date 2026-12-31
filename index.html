@@ -8,7 +8,7 @@
   <meta name="description" content="Productos elegidos con cuidado y atención cercana.">
   <!-- Estilos de la página -->
   <link rel="stylesheet" href="styles.css">
-  <!-- Comportamiento (menú y formulario). "defer" espera a que cargue el HTML -->
+  <!-- Comportamiento (menú, productos, carrito y formulario). "defer" espera a que cargue el HTML -->
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -41,7 +41,7 @@
       </div>
     </section>
 
-    <!-- ===== lISTA DE PRODUCTOS QUE ESTÁN EN EL JS CON LOS FILTROS Y EL CARRITO ===== -->
+    <!-- ===== LISTA DE PRODUCTOS QUE ESTÁN EN EL JS CON LOS FILTROS ===== -->
     <section id="productos" class="seccion">
       <div class="contenedor">
         <h2>Productos</h2>
@@ -49,18 +49,11 @@
         <div id="filtros-categoria" class="filtros" role="group" aria-label="Filtrar por categoría"></div>
 
         <div id="lista-productos" class="tarjetas"></div>
-
-        <aside class="carrito" aria-labelledby="titulo-carrito">
-          <h3 id="titulo-carrito">Carrito</h3>
-          <ul id="lista-carrito" class="carrito-lista"></ul>
-          <p id="total-carrito" class="carrito-total"></p>
-        </aside>
       </div>
     </section>
 
-
     <!-- ===== PRODUCTOS DESTACADOS ===== -->
-    <section class="seccion" id="productos">
+    <section class="seccion" id="destacados">
       <div class="contenedor">
         <h2>Destacados</h2>
         <div class="tarjetas">
@@ -126,6 +119,32 @@
       </div>
     </section>
   </main>
+
+  <!-- ===== BOTÓN Y PANEL DEL CARRITO FLOTANTE ===== -->
+  <button
+    id="carrito-boton"
+    class="carrito-flotante"
+    type="button"
+    aria-expanded="false"
+    aria-controls="carrito-panel"
+    aria-label="Abrir carrito"
+  >
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="9" cy="21" r="1"></circle>
+      <circle cx="20" cy="21" r="1"></circle>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+    <span id="carrito-contador" class="carrito-contador">0</span>
+  </button>
+
+  <aside id="carrito-panel" class="carrito-panel" aria-labelledby="titulo-carrito" hidden>
+    <div class="carrito-cabecera">
+      <h3 id="titulo-carrito">Carrito</h3>
+      <button id="carrito-cerrar" class="carrito-cerrar" type="button" aria-label="Cerrar carrito">Cerrar</button>
+    </div>
+    <ul id="lista-carrito" class="carrito-lista"></ul>
+    <p id="total-carrito" class="carrito-total"></p>
+  </aside>
 
   <!-- ===== PIE DE PÁGINA ===== -->
   <footer class="pie">

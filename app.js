@@ -17,14 +17,6 @@ menu.addEventListener("click", (evento) => {
   if (evento.target.closest("a")) cambiarMenu(false);
 });
 
-// Cierra el menú con la tecla Escape
-document.addEventListener("keydown", (evento) => {
-  if (evento.key === "Escape" && menu.classList.contains("abierto")) {
-    cambiarMenu(false);
-    menuBoton.focus();
-  }
-});
-
 // ===== FORMULARIO DE CONTACTO =====
 const formulario = document.getElementById("formulario");
 const confirmacion = document.getElementById("confirmacion");
@@ -80,7 +72,7 @@ formulario.addEventListener("input", (evento) => {
 // ===== AÑO DEL PIE DE PÁGINA =====
 document.getElementById("anio").textContent = new Date().getFullYear();
 
-// ===== TARJETAS DE PRODUCTOS, FILTROS Y CARRITO =====
+// ===== TARJETAS DE PRODUCTOS, FILTROS Y CARRITO LATERAL =====
 const productos = [
   {
     id: 1,
@@ -110,6 +102,10 @@ const productos = [
 
 const contenedorFiltros = document.getElementById("filtros-categoria");
 const contenedorProductos = document.getElementById("lista-productos");
+const carritoBoton = document.getElementById("carrito-boton");
+const carritoPanel = document.getElementById("carrito-panel");
+const carritoCerrar = document.getElementById("carrito-cerrar");
+const carritoContador = document.getElementById("carrito-contador");
 const listaCarrito = document.getElementById("lista-carrito");
 const totalCarrito = document.getElementById("total-carrito");
 
@@ -123,6 +119,31 @@ let categoriaActiva = "Todas";
 let carrito = [];
 
 const categorias = ["Todas", ...new Set(productos.map((p) => p.categoria))];
+
+function cambiarCarrito(abierto) {
+  carritoPanel.hidden = !abierto;
+  carritoBoton.hidden = abierto;
+  carritoBoton.setAttribute("aria-expanded", String(abierto));
+  if (abierto) {
+    carritoCerrar.focus();
+  } else {
+    carritoBoton.focus();
+  }
+}
+
+carritoBoton.addEventListener("click", () => cambiarCarrito(true));
+carritoCerrar.addEventListener("click", () => cambiarCarrito(false));
+
+// Cierra el menú o el panel del carrito con la tecla Escape
+document.addEventListener("keydown", (evento) => {
+  if (evento.key !== "Escape") return;
+  if (!carritoPanel.hidden) {
+    cambiarCarrito(false);
+  } else if (menu.classList.contains("abierto")) {
+    cambiarMenu(false);
+    menuBoton.focus();
+  }
+});
 
 function mostrarFiltros() {
   contenedorFiltros.replaceChildren();
@@ -205,6 +226,8 @@ function cambiarCantidad(idProducto, cambio) {
 }
 
 function mostrarCarrito() {
+  const unidades = carrito.reduce((suma, item) => suma + item.cantidad, 0);
+  carritoContador.textContent = String(unidades);
   listaCarrito.replaceChildren();
 
   if (carrito.length === 0) {
