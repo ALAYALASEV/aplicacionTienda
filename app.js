@@ -1,20 +1,26 @@
 // ===== MENÚ EN MÓVIL Y TABLET =====
 const menu = document.getElementById("menu");
 const menuBoton = document.getElementById("menu-boton");
-
+//Primer elemento del toggle como se llama la etiqueta de css y el segundo el valor que le llega a la función
 function cambiarMenu(abierto) {
-  menu.classList.toggle("abierto", abierto);
-  menuBoton.setAttribute("aria-expanded", String(abierto));
-  menuBoton.textContent = abierto ? "Cerrar" : "Menú";
+  menu.classList.toggle("abierto", abierto); // funciona como un interrupto pone o quita una clase CSS en un elemento HTML
+  menuBoton.setAttribute("aria-expanded", String(abierto));// setAttribute sirve para cambiar el atributo de un elemento HTML
+  menuBoton.textContent = abierto ? "Cerrar" : "Menú";// sirve para cambiar el texto plano que va entre una etiqueta HTML
+/*
+ * abierto ?  -> "¿El parámetro abierto es true?"
+ * "Cerrar"   -> si la respuesta es sí (true), escribe en texto plano "Cerrar".
+ * : "Menú"   -> si la respuesta es no (false), escribe en texto plano "Menú".
+ */
 }
 
-menuBoton.addEventListener("click", () => {
-  cambiarMenu(!menu.classList.contains("abierto"));
+menuBoton.addEventListener("click", () => { // Vigila cuando haces click
+  cambiarMenu(!menu.classList.contains("abierto"));//si el boton no tiene la clase CSS abiero
 });
 
 // Cierra el menú al elegir un enlace
 menu.addEventListener("click", (evento) => {
   if (evento.target.closest("a")) cambiarMenu(false);
+// Evento.target elemento exacto que el ratón o el dedo toca en este caso si se toca un elemento HTML a            
 });
 
 // ===== FORMULARIO DE CONTACTO =====
@@ -70,7 +76,7 @@ formulario.addEventListener("input", (evento) => {
 });
 
 // ===== AÑO DEL PIE DE PÁGINA =====
-document.getElementById("anio").textContent = new Date().getFullYear();
+document.getElementById("anio").textContent = new Date().getFullYear(); // se escribe el año como texto plano
 
 // ===== TARJETAS DE PRODUCTOS, FILTROS Y CARRITO LATERAL CON LOCALSTORAGE =====
 const productos = [
